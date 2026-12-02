@@ -54,7 +54,7 @@ export default function SwitchRoomModal({
         style={{ maxHeight: "90vh" }}
         role="dialog"
         aria-modal="true"
-        aria-label="Switch Room"
+        aria-label="Change Room No"
       >
         {/* Close button */}
         <div className="flex justify-center pt-8 -mt-20 pb-2 relative z-10">
@@ -78,14 +78,16 @@ export default function SwitchRoomModal({
 
         {/* Header */}
         <div className="px-5 pt-6 pb-4">
-          <h2 className="text-lg font-bold text-[#03130a]">Switch Room</h2>
-          <p className="text-sm text-[#6b7971] mt-0.5">
+          <h2 className="text-lg font-bold text-[#03130a]">Change Room No</h2>
+          <p className="text-sm italic text-[#6b7971] mt-0.5">
             Select a room to deliver this order
           </p>
         </div>
 
+        <div className="h-px bg-[#eff1f0] mx-5" />
+
         {/* Room list */}
-        <div className="px-5 pb-4 flex flex-col gap-4">
+        <div className="px-5 py-5 flex flex-col gap-5 overflow-y-auto">
           {rooms.length === 0 ? (
             <p className="text-sm text-[#6b7971]">
               No room is linked to your reservation yet.
@@ -104,16 +106,17 @@ export default function SwitchRoomModal({
                       onChange={() => setSelectedRoom(room)}
                       className="peer sr-only"
                     />
-                    <div className="w-5 h-5 rounded-full border-2 border-[#e0e3e1] peer-checked:border-[#fe480b] transition-colors" />
-                    {isSelected && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-2.5 h-2.5 rounded-full bg-[#fe480b]" />
-                      </div>
-                    )}
+                    <div
+                      className={`w-5 h-5 rounded-full bg-white transition-colors ${
+                        isSelected
+                          ? "border-[5px] border-[#fe480b]"
+                          : "border-[1.5px] border-[#fe480b]/80"
+                      }`}
+                    />
                   </div>
-                  <span className="text-sm text-[#03130a]">
+                  <span className="text-sm font-medium text-[#37493F]">
                     Room {room}
-                    {isCurrent && <span className="text-[#6b7971]"> (Current)</span>}
+                    {isCurrent && " (Current)"}
                   </span>
                 </label>
               );
@@ -121,13 +124,15 @@ export default function SwitchRoomModal({
           )}
         </div>
 
+        <div className="h-px bg-[#eff1f0] mx-5" />
+
         {/* Confirm button */}
-        <div className="px-5 pb-6 pt-2">
+        <div className="px-5 pt-4 pb-6">
           <button
             type="button"
             onClick={handleConfirm}
             disabled={!selectedRoom}
-            className="w-full py-3.5 bg-[#fe480b] text-white rounded-xl text-xs font-bold uppercase tracking-wide cursor-pointer hover:bg-[#e4450a] transition-colors disabled:opacity-50"
+            className="w-full py-3.5 bg-[#fe480b] text-white rounded-xl text-sm font-semibold uppercase tracking-wide cursor-pointer hover:bg-[#e4450a] transition-colors disabled:opacity-50"
           >
             Confirm Room
           </button>

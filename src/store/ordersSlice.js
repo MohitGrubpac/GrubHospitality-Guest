@@ -134,14 +134,14 @@ function persistIds(dispatch, ids) {
   writeTrackedIds(ids);
 }
 
-async function fetchTracked(ids) {
+async function fetchTracked(ids, { force = false } = {}) {
   return Promise.all(
     ids.map(async (id) => {
       try {
         const detail = await cachedRequest(
           `orders:detail:${id}`,
           () => orderService.getGuestOrder(id),
-          { ttlMs: TRACKED_DETAIL_TTL_MS },
+          { ttlMs: TRACKED_DETAIL_TTL_MS, force },
         );
         return { id, order: toActiveOrder(detail) || null, gone: false };
       } catch (error) {
@@ -162,24 +162,33 @@ export function seedTrackedOrders() {
     if (!selectIsAuthenticated(getState())) return;
 
     const stored = readTrackedIds();
-    const meActive = (getState().auth.guest?.orders || []).filter(
+    const meOrders = getState().auth.guest?.orders || [];
+    const meActive = meOrders.filter(
       (order) => order && order.id && !isTerminalStatus(order.status),
     );
     const allIds = Array.from(
       new Set([...stored, ...meActive.map((order) => order.id)]),
-    ).slice(0, MAX_TRACKED_ORDERS);
+    ).slice(-MAX_TRACKED_ORDERS);
 
     if (allIds.length === 0) return;
 
     // Written outside the fetch so the loading state sees the tracker immediately.
     persistIds(dispatch, allIds);
 
+    const existingById = new Map(getState().orders.orders.map((order) => [order.id, order]));
+    const hasEmbeddedStatusChange = meOrders.some((order) => {
+      if (!order?.id || !allIds.includes(order.id)) return false;
+      const existing = existingById.get(order.id);
+      return existing ? existing.status !== order.status : isTerminalStatus(order.status);
+    });
+
     try {
-      const results = await fetchTracked(allIds);
+      const results = await fetchTracked(allIds, { force: hasEmbeddedStatusChange });
 
       // Start from what the profile already told us, then overlay fresh details.
-      // Already-loaded state wins over the profile copy for the same order.
-      const seed = meActive.filter((order) => allIds.includes(order.id));
+      // Already-loaded state wins over the profile copy for the same order unless
+      // the profile brought a newer status.
+      const seed = meOrders.filter((order) => order?.id && allIds.includes(order.id));
       const { orders: merged, goneIds } = mergeTrackedOrders(
         [...seed, ...getState().orders.orders],
         results,
@@ -202,13 +211,13 @@ export function seedTrackedOrders() {
 }
 
 /** One poll round over the tracked ids. */
-export function pollTrackedOrders() {
+export function pollTrackedOrders({ force = true } = {}) {
   return async (dispatch, getState) => {
     const ids = getState().orders.trackedIds;
     if (ids.length === 0) return;
 
     try {
-      const results = await fetchTracked(ids);
+      const results = await fetchTracked(ids, { force });
       const { orders: merged, goneIds } = mergeTrackedOrders(getState().orders.orders, results);
 
       if (goneIds.length > 0) {
@@ -226,7 +235,7 @@ export function pollTrackedOrders() {
 }
 
 /** Adopts additional order ids (e.g. from a checkout) and fetches them. */
-export function trackOrders(orderIds) {
+export function trackOrders(orderIds, { force = false } = {}) {
   return async (dispatch, getState) => {
     const unique = Array.from(new Set((orderIds || []).filter(Boolean)));
     if (unique.length === 0) return getState().orders.orders;
@@ -236,7 +245,7 @@ export function trackOrders(orderIds) {
     );
     persistIds(dispatch, merged);
 
-    const results = await fetchTracked(merged);
+    const results = await fetchTracked(merged, { force });
     const { orders: next, goneIds } = mergeTrackedOrders(getState().orders.orders, results);
 
     // Prune only what the backend definitively no longer knows about.
@@ -259,7 +268,33 @@ export function refreshOrders() {
       dispatch(ordersCommitted(EMPTY_ORDERS));
       return;
     }
-    await dispatch(trackOrders(ids));
+    await dispatch(trackOrders(ids, { force: true }));
+  };
+}
+
+/**
+ * Keeps tracked orders in sync when another screen (like Order History) receives
+ * fresher statuses from GET /guest/orders.
+ */
+export function syncOrderStatuses(rows = []) {
+  return async (dispatch, getState) => {
+    if (!Array.isArray(rows) || rows.length === 0) return;
+
+    const trackedSet = new Set(getState().orders.trackedIds);
+    const existingById = new Map(getState().orders.orders.map((order) => [order.id, order]));
+
+    const staleIds = rows
+      .filter((row) => {
+        if (!row?.id || !trackedSet.has(row.id)) return false;
+        const existing = existingById.get(row.id);
+        return !existing || existing.status !== row.status;
+      })
+      .map((row) => row.id);
+
+    if (staleIds.length === 0) return;
+
+    staleIds.forEach((id) => invalidateRequests(`orders:detail:${id}`));
+    await dispatch(pollTrackedOrders({ force: true }));
   };
 }
 

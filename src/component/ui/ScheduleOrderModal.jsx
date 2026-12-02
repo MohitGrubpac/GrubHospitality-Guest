@@ -146,12 +146,38 @@ export default function ScheduleOrderModal({ isOpen, onClose, onSchedule }) {
         </button>
 
         {/* Header */}
-        <div className="px-5 pt-6 pb-4 border-b border-[#eff1f0]">
-          <h2 className="text-base font-bold text-[#03130a]">Schedule Order</h2>
+        <div className="px-5 pt-6 pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#03130a]">Schedule Order</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#f7f8fa] transition-colors cursor-pointer shrink-0"
+              aria-label="Collapse schedule order"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="rotate-180"
+              >
+                <path
+                  d="M6 9L12 15L18 9"
+                  stroke="#6b7971"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
           <p className="text-sm text-[#6b7971] mt-0.5 italic">
             Select when you&apos;d like to receive your order.
           </p>
         </div>
+
+        <div className="h-px bg-[#e0e3e1] mx-5" />
 
         {/* Date Tabs */}
         <div className="flex overflow-x-auto scrollbar-hide border-b border-[#eff1f0] px-5">

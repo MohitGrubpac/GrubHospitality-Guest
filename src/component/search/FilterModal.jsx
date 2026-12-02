@@ -122,7 +122,7 @@ export default function FilterModal({
                 onClick={() => setActiveSection(section.id)}
                 className={`py-3 text-left text-xs font-bold tracking-wider transition-colors cursor-pointer ${
                   activeSection === section.id
-                    ? "text-[#fe480b] border-r-2 border-[#fe480b]"
+                    ? "text-[#fe480b]"
                     : "text-[#6b7971] hover:text-[#03130a]"
                 }`}
               >

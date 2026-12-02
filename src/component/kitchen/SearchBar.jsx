@@ -3,7 +3,7 @@
 import { MdOutlineSearch } from "react-icons/md";
 
 export default function SearchBar({
-  placeholder = "Search, Dish, Restaurants etc.",
+  placeholder = "Search Dish",
   value = "",
   onChange,
 }) {

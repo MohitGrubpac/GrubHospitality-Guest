@@ -1,10 +1,19 @@
 "use client";
 
-import { MdOutlineFilterList, MdOutlineKeyboardArrowDown, MdOutlineSort } from "react-icons/md";
+import Image from "next/image";
+import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 
 function FilterIcon({ type }) {
   if (type === "filter") {
-    return <MdOutlineFilterList className="w-4 h-4" />;
+    return (
+      <Image
+        src="/restaurant/filter_icon.svg"
+        alt="Filter"
+        width={14}
+        height={15}
+        className="w-3.5 h-[15px] object-contain"
+      />
+    );
   }
   if (type === "veg") {
     return (
@@ -21,7 +30,15 @@ function FilterIcon({ type }) {
     );
   }
   if (type === "sort") {
-    return <MdOutlineSort className="w-4 h-4" />;
+    return (
+      <Image
+        src="/restaurant/sort_icon.svg"
+        alt="Sort"
+        width={13}
+        height={14}
+        className="w-[13px] h-[14px] object-contain"
+      />
+    );
   }
   return null;
 }

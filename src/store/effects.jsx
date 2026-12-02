@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { isTerminalStatus } from "@/lib/adapters/orderAdapter";
 import { hasSession, subscribeToSession } from "@/lib/token-store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -62,21 +63,20 @@ function CartEffects() {
 function OrdersEffects() {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  // Keyed on the embedded *ids*, not the profile object: every profile response is
-  // a new object, and depending on it re-ran a full fetch round for every tracked
-  // order each time GET /guests/me was refreshed.
-  const meActiveIdsKey = useAppSelector((state) => {
+  // Keyed on embedded ids + statuses, not the profile object: every profile response
+  // is a new object, while a status transition in GET /guests/me should re-sync.
+  const meOrdersKey = useAppSelector((state) => {
     const orders = state.auth.guest?.orders || [];
     return orders
-      .filter((order) => order && order.id && !isTerminalStatus(order.status))
-      .map((order) => order.id)
+      .filter((order) => order && order.id)
+      .map((order) => `${order.id}:${order.status}`)
       .join("|");
   });
 
   useEffect(() => {
     if (!isAuthenticated) return;
     dispatch(seedTrackedOrders());
-  }, [dispatch, isAuthenticated, meActiveIdsKey]);
+  }, [dispatch, isAuthenticated, meOrdersKey]);
 
   return null;
 }
@@ -84,12 +84,15 @@ function OrdersEffects() {
 /**
  * Polls while any tracked order is still moving through the kitchen, and retries on a
  * faster cadence while some tracked order is missing from state, so the tracker can
- * never stay blank while the backend still has live orders for us. Fast retries are
- * capped, so an id the backend keeps failing on cannot pin the app to the 5s cadence
- * forever, and every round shares the per-order cache with the seed fetch.
+ * never stay blank while the backend still has live orders for us. Also refreshes on
+ * navigation and when the tab regains focus so status changes from other views/tabs
+ * appear right away.
  */
 function OrdersPollEffect() {
   const dispatch = useAppDispatch();
+  const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
+  const lastPolledAtRef = useRef(0);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const trackedCount = useAppSelector((state) => state.orders.trackedIds.length);
   const allOrders = useAppSelector((state) => state.orders.orders);
@@ -101,30 +104,66 @@ function OrdersPollEffect() {
   const recoveringEmpty = awaitingRecovery && visibleOrders.length === 0;
 
   useEffect(() => {
+    const navigated = prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
     if (!isAuthenticated || trackedCount === 0) return undefined;
     if (!hasLiveOrders && !awaitingRecovery) return undefined;
 
+    let cancelled = false;
     let attempts = 0;
     let timer = null;
 
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const fastRetry = awaitingRecovery && attempts <= MAX_FAST_RETRIES;
+      timer = setTimeout(run, fastRetry ? RETRY_INTERVAL_MS : POLL_INTERVAL_MS);
+    };
+
     const run = () => {
-      dispatch(pollTrackedOrders()).finally(() => {
+      if (cancelled) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      lastPolledAtRef.current = Date.now();
+      dispatch(pollTrackedOrders({ force: true })).finally(() => {
         attempts += 1;
-        const fastRetry = awaitingRecovery && attempts <= MAX_FAST_RETRIES;
-        timer = setTimeout(run, fastRetry ? RETRY_INTERVAL_MS : POLL_INTERVAL_MS);
+        scheduleNext();
       });
     };
 
-    timer = setTimeout(
-      run,
-      recoveringEmpty ? KICKOFF_DELAY_MS : awaitingRecovery ? RETRY_INTERVAL_MS : POLL_INTERVAL_MS,
-    );
+    const refreshIfStale = () => {
+      if (cancelled || recoveringEmpty) return;
+      if (Date.now() - lastPolledAtRef.current < 2000) return;
+      run();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshIfStale();
+    };
+
+    window.addEventListener("focus", refreshIfStale);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (navigated && !recoveringEmpty) {
+      run();
+    } else {
+      timer = setTimeout(
+        run,
+        recoveringEmpty ? KICKOFF_DELAY_MS : awaitingRecovery ? RETRY_INTERVAL_MS : POLL_INTERVAL_MS,
+      );
+    }
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refreshIfStale);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (timer) clearTimeout(timer);
     };
   }, [
     dispatch,
+    pathname,
     isAuthenticated,
     trackedCount,
     hasLiveOrders,

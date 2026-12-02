@@ -6,6 +6,8 @@ import { ApiError } from "@/lib/api-client";
 import { enrichMenuItem } from "@/lib/menu-cache";
 import { toActiveOrder, toHistoryOrder } from "@/lib/adapters/orderAdapter";
 import { cachedRequest } from "@/lib/request-cache";
+import { useAppDispatch } from "@/store/hooks";
+import { syncOrderStatuses } from "@/store/ordersSlice";
 import * as orderService from "@/services/orderService";
 
 // Screens refetch on every mount (tab switches, back navigation, several cards
@@ -44,6 +46,7 @@ export function useGuestOrders({
   hydrateFilter,
   enabled = true,
 } = {}) {
+  const dispatch = useAppDispatch();
   const { status } = useAuth();
   const isAuthenticated = status === AUTH_STATUS.AUTHENTICATED;
   const isActive = enabled && isAuthenticated;
@@ -116,6 +119,7 @@ export function useGuestOrders({
       .then((payload) => {
         if (cancelled) return;
         setState({ key, ...payload, loaded: true, error: null });
+        dispatch(syncOrderStatuses(payload.rows));
       })
       .catch((ordersError) => {
         if (cancelled) return;
@@ -129,19 +133,20 @@ export function useGuestOrders({
     return () => {
       cancelled = true;
     };
-  }, [isActive, fetchOrders, key]);
+  }, [isActive, fetchOrders, key, dispatch]);
 
   const refetch = useCallback(async () => {
     if (!isActive) return [];
     try {
       const payload = await fetchOrders({ force: true });
       setState({ key, ...payload, loaded: true, error: null });
+      dispatch(syncOrderStatuses(payload.rows));
       return payload.orders;
     } catch (ordersError) {
       setState({ key, ...EMPTY_LIST, error: ordersError });
       return [];
     }
-  }, [isActive, fetchOrders, key]);
+  }, [isActive, fetchOrders, key, dispatch]);
 
   return {
     rows: view.rows,

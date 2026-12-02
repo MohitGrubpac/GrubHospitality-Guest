@@ -82,26 +82,29 @@ function BillSummaryCard({ subtotal }) {
 }
 
 // Delivery details section
-function DeliveryDetails({ selectedRoom, onChangeRoom, isMultipleRooms, guest }) {
+function DeliveryDetails({ selectedRoom, onChangeRoom, isMultipleRooms, guest, orderId }) {
   return (
     <div className="px-5 py-5 flex flex-col gap-3">
       <div>
         <h2 className="text-sm font-bold text-[#03130a]">Delivery Details</h2>
-        <p className="text-xs text-[#6b7971] mt-0.5">Delivering to your room</p>
+        <p className="text-xs text-[#6b7971] mt-0.5 break-all">
+          {orderId ? `Order ID #${orderId}` : "Delivering to your room"}
+        </p>
       </div>
-      <div className="grid grid-cols-2 gap-y-3 text-sm">
-        <div className="flex flex-col gap-0.5">
+      <div className="h-px bg-[#eff1f0]" />
+      <div className="grid grid-cols-2 gap-x-3 gap-y-3 text-sm">
+        <div className="flex flex-col gap-0.5 min-w-0">
           <span className="font-semibold text-[#03130a]">20-30 Minutes</span>
           <span className="text-xs text-[#6b7971]">Estimated Delivery</span>
         </div>
-        <div className="flex flex-col gap-0.5 items-end">
+        <div className="flex flex-col gap-0.5 items-end min-w-0 text-right">
           <div className="flex items-center gap-1">
             <span className="font-semibold text-[#03130a]">
-              {selectedRoom ? `Room ${selectedRoom}` : "-"}
+              {selectedRoom || "-"}
             </span>
           </div>
           <span className="text-xs text-[#6b7971]">
-            Delivery Room{" "}
+            Room No.{" "}
             {isMultipleRooms && (
               <button
                 type="button"
@@ -114,11 +117,13 @@ function DeliveryDetails({ selectedRoom, onChangeRoom, isMultipleRooms, guest })
             )}
           </span>
         </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="font-semibold text-[#03130a]">{guest?.reservationId || "-"}</span>
-          <span className="text-xs text-[#6b7971]">Reservation ID</span>
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="font-semibold text-[#03130a] break-all line-clamp-2 leading-snug">
+            {guest?.id || "-"}
+          </span>
+          <span className="text-xs text-[#6b7971]">Guest ID</span>
         </div>
-        <div className="flex flex-col gap-0.5 items-end">
+        <div className="flex flex-col gap-0.5 items-end min-w-0 text-right">
           <span className="font-semibold text-[#03130a]">{guest?.name || "-"}</span>
           <span className="text-xs text-[#6b7971]">Guest Name</span>
         </div>
@@ -135,22 +140,14 @@ function AddInstructionButton({ onClick, label = "Add Instruction", id = "add-in
       className="flex items-center gap-2 border border-[#fe480b] rounded-lg px-4 py-2 cursor-pointer hover:bg-red-50 transition-colors self-start"
       id={id}
     >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
-          stroke="#fe480b"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
-          stroke="#fe480b"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Image
+        src="/kitchen/add_instruction.svg"
+        alt=""
+        width={15}
+        height={15}
+        className="w-[15px] h-[15px] object-contain"
+      />
+
       <span className="text-xs font-semibold text-[#fe480b] uppercase tracking-wide">{label}</span>
     </button>
   );
@@ -169,7 +166,7 @@ function KitchenInstruction({ kitchenId, instruction, onOpen, onClose, onChangeT
           <textarea
             value={text}
             onChange={(event) => onChangeText(event.target.value)}
-            placeholder="Add special instructions for your order..."
+            placeholder="Add Note"
             rows={3}
             maxLength={1000}
             className="w-full border border-[#e0e3e1] rounded-lg px-3 py-2 text-base text-[#03130a] placeholder:text-[#b0b8b4] outline-none resize-none focus:border-[#fe480b] transition-colors"
@@ -251,7 +248,7 @@ export default function CartPage() {
     checkout,
     buildSpecialInstructions,
   } = useCart();
-  const { placeOrder } = useOrders();
+  const { activeOrder, placeOrder } = useOrders();
   const { guest } = useAuth();
   const {
     selectedRoom,
@@ -475,6 +472,7 @@ export default function CartPage() {
             onChangeRoom={() => setIsRoomSwitchOpen(true)}
             isMultipleRooms={isMultipleRooms}
             guest={guest}
+            orderId={activeOrder?.id || guest?.orders?.[0]?.id || ""}
           />
         </div>
       </div>
@@ -498,7 +496,7 @@ export default function CartPage() {
             className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#fe480b] text-white rounded-xl text-xs font-bold uppercase tracking-wide cursor-pointer hover:bg-[#e4450a] transition-colors disabled:opacity-60"
             id="order-now-btn"
           >
-            {isMutating ? "Placing order..." : `Place order · ₹${subtotal}`}
+            {isMutating ? "Placing order..." : "Order Now"}
           </button>
         </div>
         {!selectedRoom && (

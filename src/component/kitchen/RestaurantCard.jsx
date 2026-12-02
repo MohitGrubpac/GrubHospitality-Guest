@@ -10,7 +10,10 @@ export default function RestaurantCard({
   timing = "",
   description = "",
   isOpen = false,
+  statusLabel,
 }) {
+  const badgeText = statusLabel ?? (isOpen ? "Open Now" : "");
+
   return (
     <div className="w-full min-w-0 flex flex-col">
       {/* Image Section */}
@@ -27,11 +30,11 @@ export default function RestaurantCard({
           priority
         />
 
-        {/* Open Now Badge */}
-        {isOpen && (
+        {/* Kitchen Status Badge */}
+        {badgeText && (
           <div className="absolute top-[20px] right-[20px] h-[24px] flex items-center gap-[8px] px-[12px] rounded-full border border-white/40 bg-black/40">
             <span className="text-[12px] font-medium text-white">
-              Open Now...
+              {badgeText}
             </span>
             <Image
               src="/restaurant/key.svg"

@@ -180,7 +180,13 @@ export default function KitchenPage() {
     );
   }
 
-  const isKitchenOffline = menu ? menu.kitchen?.status === "OFFLINE" : false;
+  // Status (ONLINE/OFFLINE, isClosed) lives on GET /guest/kitchens, not on the
+  // menu payload, so read it from kitchenMeta instead of menu.kitchen?.status.
+  const isKitchenOffline = kitchenMeta
+    ? !kitchenMeta.isOpen
+    : menu?.kitchen?.status === "OFFLINE";
+  const isKitchenOpen = kitchenMeta ? kitchenMeta.isOpen : false;
+  const statusLabel = kitchenMeta ? (kitchenMeta.isOpen ? "Open Now" : "Closed") : "";
 
   return (
     <div className="w-full h-screen bg-[#F7F8FA] flex flex-col items-center overflow-hidden">
@@ -198,13 +204,14 @@ export default function KitchenPage() {
               image={menu?.kitchen?.image}
               name={menu?.kitchenName || "Kitchen"}
               cuisines={cuisineSegments}
-              timing={isKitchenOffline ? "Closed" : hoursText || "Open Now"}
+              timing={isKitchenOffline ? "Closed" : hoursText || (isKitchenOpen ? "Open Now" : "")}
               description={
                 isKitchenOffline
                   ? "This kitchen is not accepting orders right now."
                   : kitchenMeta?.description || ""
               }
-              isOpen={Boolean(menu) && !isKitchenOffline}
+              isOpen={Boolean(menu) && isKitchenOpen}
+              statusLabel={statusLabel}
             />
           </div>
 

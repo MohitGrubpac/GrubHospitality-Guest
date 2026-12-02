@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/component/providers/AuthProvider";
 import { useRoom } from "@/component/providers/RoomProvider";
 import { useOrders } from "@/component/providers/OrdersProvider";
 import { useCart } from "@/component/providers/CartProvider";
@@ -88,7 +87,6 @@ function EmptyState() {
 
 export default function OrderStatusPage() {
   const router = useRouter();
-  const { guest } = useAuth();
   const { selectedRoom } = useRoom();
   const { activeOrder, isLoading, hasActiveOrder, refreshOrders } = useOrders();
   const { reorderItems } = useCart();
@@ -184,7 +182,7 @@ export default function OrderStatusPage() {
           : "Your order has been successfully placed and is being prepared by our kitchen team.";
 
   const bannerImage = isCancelled
-    ? "/profile/cancel_badge.svg"
+    ? "/profile/cancel_badge_114.svg"
     : isDelivered
       ? "/Delivered.png"
       : isScheduled
@@ -252,12 +250,12 @@ export default function OrderStatusPage() {
           {/* Delivery Details */}
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#f0f2f1]">
             <h3 className="text-sm font-bold text-[#03130a]">Delivery Details</h3>
-            <span className="text-xs text-[#6b7971] mt-0.5 block">
-              Order ID #{activeOrder.orderCode || activeOrder.id}
+            <span className="text-xs text-[#6b7971] mt-0.5 block break-all">
+              Order ID #{activeOrder.id}
             </span>
             <div className="h-px bg-[#f0f2f1] my-4" />
-            <div className="grid grid-cols-2">
-              <div className="flex flex-col">
+            <div className="grid grid-cols-2 gap-x-3">
+              <div className="flex flex-col min-w-0">
                 <span className="text-sm font-bold text-[#03130a]">
                   {isCancelled
                     ? "Order Cancelled"
@@ -271,23 +269,11 @@ export default function OrderStatusPage() {
                   {isCancelled || isDelivered ? "Order Status" : isScheduled ? "Scheduled Time" : "Estimated Delivery"}
                 </span>
               </div>
-              <div className="flex flex-col text-right">
+              <div className="flex flex-col text-right min-w-0">
                 <span className="text-sm font-bold text-[#03130a]">
                   {activeOrder.roomNumber || selectedRoom || "-"}
                 </span>
                 <span className="text-[11px] text-[#6b7971] mt-0.5">Room No.</span>
-              </div>
-              <div className="flex flex-col mt-3">
-                <span className="text-sm font-bold text-[#03130a]">
-                  {activeOrder.restaurantName || "-"}
-                </span>
-                <span className="text-[11px] text-[#6b7971] mt-0.5">Kitchen</span>
-              </div>
-              <div className="flex flex-col text-right mt-3">
-                <span className="text-sm font-bold text-[#03130a]">
-                  {activeOrder.guestName || guest?.name || "-"}
-                </span>
-                <span className="text-[11px] text-[#6b7971] mt-0.5">Guest Name</span>
               </div>
             </div>
 
@@ -422,18 +408,7 @@ export default function OrderStatusPage() {
               </button>
             </div>
           ) : isCancelled ? (
-            <div className="flex gap-2">
-              {callReception("flex-1")}
-              <button
-                type="button"
-                onClick={handleOrderAgain}
-                disabled={isReordering}
-                id="page-order-again"
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white border border-[#FF4B4B] text-[#FF4B4B] rounded-xl text-sm font-bold uppercase tracking-wide cursor-pointer hover:bg-red-50 transition-colors disabled:opacity-60"
-              >
-                {isReordering ? "adding..." : "Order Again"}
-              </button>
-            </div>
+            callReception("w-full")
           ) : isDelivered ? (
             <div className="flex flex-col gap-2">
               <button
@@ -453,14 +428,16 @@ export default function OrderStatusPage() {
                 View Order Summary
               </button>
             </div>
+          ) : hasActiveOrder ? (
+            callReception("w-full")
           ) : (
             <button
               type="button"
-              onClick={hasActiveOrder ? () => router.replace("/home") : handleOrderAgain}
+              onClick={handleOrderAgain}
               disabled={isReordering}
               className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#FF4B4B] text-white rounded-xl text-sm font-bold uppercase tracking-wide cursor-pointer hover:bg-red-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {hasActiveOrder ? "Back to Kitchens" : isReordering ? "adding..." : "Order Again"}
+              {isReordering ? "adding..." : "Order Again"}
             </button>
           )}
         </div>
