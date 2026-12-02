@@ -1,3 +1,6 @@
+
+
+
 const DEFAULT_API_BASE_URL = "https://api-kitchen.grubpacapp.tech/api/v1";
 
 const trimTrailingSlash = (value) => String(value).replace(/\/+$/, "");

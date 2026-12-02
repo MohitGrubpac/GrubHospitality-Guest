@@ -30,8 +30,13 @@ export function maskDestination(channel, destination) {
   return `${visible}${"*".repeat(Math.max(local.length - 2, 2))}@${domain}`;
 }
 
-export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting = false }) {
+export default function OtpLoginModal({
+  onNext,
+  onGoogleCredential,
+  isSubmitting = false,
+}) {
   const [value, setValue] = useState("");
+  const isMobileNumber = /^\d+$/.test(value.replace(/\s/g, ""));
 
   const channel = useMemo(() => detectChannel(value), [value]);
   const isValid = Boolean(channel);
@@ -71,7 +76,6 @@ export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting
             priority
           />
         </div>
-
         {/* Title & Subtitle */}
         <h2 className="text-xl font-bold text-[var(--color-neutral-primary)] mb-1 text-center">
           Welcome
@@ -79,9 +83,8 @@ export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting
         <p className="text-[var(--color-neutral-secondary)] text-sm text-center mb-4">
           Enter your mobile number or email to continue.
         </p>
-
         {/* Mobile / Email Input */}
-        <div className="relative w-full mb-3.5">
+        {/* <div className="relative w-full mb-3.5">
           <Input
             type="text"
             inputMode="email"
@@ -95,8 +98,32 @@ export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-neutral-secondary)] pointer-events-none">
             <Icon name="login_user" className="h-5 w-5" />
           </span>
-        </div>
+        </div> */}
 
+        <div className="relative w-full mb-3.5">
+          <Input
+            type="text"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="Mobile number or email"
+            value={value}
+            onChange={handleInputChange}
+            maxLength={100}
+            className={`w-full ${
+              isMobileNumber ? "pl-12" : "pl-12"
+            } pr-4 h-12 text-base rounded-xl text-[var(--color-neutral-secondary)] placeholder:text-[var(--color-neutral-secondary)] border border-[#e0e3e1] focus:border-[#e0e3e1] focus:outline-none focus:ring-0`}
+          />
+
+          {isMobileNumber ? (
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-neutral-secondary)] text-base font-medium">
+              +91
+            </span>
+          ) : (
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-neutral-secondary)] pointer-events-none">
+              <Icon name="login_user" className="h-5 w-5" />
+            </span>
+          )}
+        </div>
         {/* get otp */}
         <button
           type="submit"
@@ -108,10 +135,11 @@ export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting
           }`}
           id="get-otp-btn"
         >
-          <span className="uppercase">{isSubmitting ? "sending..." : "get otp"}</span>
+          <span className="uppercase">
+            {isSubmitting ? "sending..." : "get otp"}
+          </span>
           <Icon name="arrow_right" className="w-5 h-5" />
         </button>
-
         {/* Divider */}
         <div className="relative w-full flex items-center justify-center mb-3.5">
           <div className="border-t border-[#e0e3e1] w-full" />
@@ -119,9 +147,10 @@ export default function OtpLoginModal({ onNext, onGoogleCredential, isSubmitting
             or
           </span>
         </div>
-
-        <GoogleSignInButton onCredential={onGoogleCredential} disabled={isSubmitting} />
-
+        <GoogleSignInButton
+          onCredential={onGoogleCredential}
+          disabled={isSubmitting}
+        />
         {/* Footer */}
         <div className="flex items-center gap-4 text-xs text-[#6b7971] font-medium mt-1 mb-1">
           <Link href="/privacy-policy" className="hover:underline uppercase">

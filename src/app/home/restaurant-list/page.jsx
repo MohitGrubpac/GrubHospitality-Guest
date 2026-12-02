@@ -43,11 +43,11 @@ export default function RestaurantListPage() {
                 className="w-5 h-5 object-contain"
               />
             </button>
-            <h1 className="text-lg font-semibold text-[#03130a]">Kitchens</h1>
+            <h1 className="text-lg font-semibold text-[#03130a]">Restaurants</h1>
           </div>
 
           <HomeSearchBar
-            placeholder="Search Kitchen"
+            placeholder="Search Restaurant"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
           />

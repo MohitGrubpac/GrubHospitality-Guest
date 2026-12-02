@@ -48,7 +48,7 @@ export default function HomePage() {
           <HomeSearchBar
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search kitchens"
+            placeholder="Search Dish, Restaurants etc."
           />
 
           <HomeScheduleBanner />

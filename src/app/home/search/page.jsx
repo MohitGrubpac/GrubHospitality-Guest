@@ -90,8 +90,11 @@ function SearchResultsContent() {
                 className="w-5 h-5 object-contain"
               />
             </button>
-            <h1 className="text-lg font-bold text-[#03130a] truncate">
-              Results for &ldquo;{query || "all dishes"}&rdquo;
+            <h1 className="text-lg text-[#03130a] truncate">
+              Results for{" "}
+              <span className="font-bold">
+                &ldquo;{query || "all dishes"}&rdquo;
+              </span>
             </h1>
           </div>
 
@@ -117,7 +120,9 @@ function SearchResultsContent() {
         <main className="flex-1 px-5 pt-4 pb-20 flex flex-col gap-4 overflow-y-auto bg-[#f7f8fa]">
           <div className="flex flex-col gap-4">
             {isLoading ? (
-              <div className="text-center py-12 text-sm text-[#6b7971]">Loading menus...</div>
+              <div className="text-center py-12 text-sm text-[#6b7971]">
+                Loading menus...
+              </div>
             ) : activeTab === "dishes" ? (
               filteredDishes.length > 0 ? (
                 filteredDishes.map((dish) => (
@@ -193,7 +198,11 @@ function SearchResultsContent() {
 
 export default function SearchResultsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center">Loading search results...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-8 text-center">Loading search results...</div>
+      }
+    >
       <SearchResultsContent />
     </Suspense>
   );

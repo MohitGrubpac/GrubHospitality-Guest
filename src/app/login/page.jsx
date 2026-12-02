@@ -62,7 +62,7 @@ function LoginContent() {
         return;
       }
       if (otpError instanceof ApiError && otpError.code === "ORGANIZATION_NOT_CONFIGURED") {
-        showOtpErrorToast("Hotel not configured", otpError.message);
+        showOtpErrorToast("Guest Details Not Found", "we couldn't found your details in our system. Please contact hotel staff for support.");
         return;
       }
       showOtpErrorToast(
@@ -82,7 +82,7 @@ function LoginContent() {
         otp,
       });
 
-      showOtpSuccessToast("OTP Verified", `Welcome back, ${guest?.name || "guest"}.`);
+      showOtpSuccessToast("OTP Verified", "You have successfully signed in.");
 
       goHome(guest);
     } catch (loginError) {
@@ -93,7 +93,7 @@ function LoginContent() {
       }
 
       if (loginError instanceof ApiError && INVALID_OTP_CODES.includes(loginError.code)) {
-        showOtpErrorToast("Invalid OTP", loginError.message || "Please try again.");
+        showOtpErrorToast("Invalid OTP", "Please enter a valid OTP and try again.");
         return;
       }
 

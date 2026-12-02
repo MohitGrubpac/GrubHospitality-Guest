@@ -31,7 +31,7 @@ export default function RestaurantCard({
         {isOpen && (
           <div className="absolute top-[20px] right-[20px] h-[24px] flex items-center gap-[8px] px-[12px] rounded-full border border-white/40 bg-black/40">
             <span className="text-[12px] font-medium text-white">
-              Open Now
+              Open Now...
             </span>
             <Image
               src="/restaurant/key.svg"
