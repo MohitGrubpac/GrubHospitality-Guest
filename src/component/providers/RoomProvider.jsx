@@ -23,11 +23,42 @@ export function useRoom() {
 
   const bookedRooms = useMemo(() => roomNumbers || EMPTY_ROOMS, [roomNumbers]);
 
-  // Validate the stored choice against the rooms the guest actually holds - the
-  // reservation can change between visits.
-  const selectedRoom = useMemo(() => {
-    if (bookedRooms.length === 0) return "";
-    if (preferredRoom && bookedRooms.includes(preferredRoom)) return preferredRoom;
+export function RoomProvider({ children }) {
+  const [selectedRoom, setSelectedRoomState] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("grubpac_selected_room") || null;
+    }
+    return null;
+  });
+
+  const [phone, setPhoneState] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("grubpac_phone") || null;
+    }
+    return null;
+  });
+
+  const setSelectedRoom = (room) => {
+    setSelectedRoomState(room);
+    if (typeof window !== "undefined") {
+      if (room) {
+        localStorage.setItem("grubpac_selected_room", room);
+      } else {
+        localStorage.removeItem("grubpac_selected_room");
+      }
+    }
+  };
+
+  const setPhone = (p) => {
+    setPhoneState(p);
+    if (typeof window !== "undefined") {
+      if (p) {
+        localStorage.setItem("grubpac_phone", p);
+      } else {
+        localStorage.removeItem("grubpac_phone");
+      }
+    }
+  };
 
     const stored = readStoredRoom(guestId);
     if (stored && bookedRooms.includes(stored)) return stored;
