@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRoom } from "@/component/providers/RoomProvider";
 
@@ -28,6 +28,13 @@ export default function HomeHeroBanner({ user }) {
 
   if (!user) return null;
 
+  const room = user.room;
+  const canSwitch = Boolean(room) && isMultipleRooms;
+
+  const pickRoom = (nextRoom) => {
+    if (setSelectedRoom(nextRoom)) setIsOpen(false);
+  };
+
   return (
     <div className="relative w-full h-[430px] sm:h-[500px] rounded-lg shadow-sm border border-[#e0e3e1] z-20">
       <div className="absolute inset-0 rounded-lg overflow-hidden">
@@ -48,9 +55,9 @@ export default function HomeHeroBanner({ user }) {
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
           {user.hotel}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-200 mb-2 font-light">
-          {user.location}
-        </p>
+        {user.location && (
+          <p className="text-xs sm:text-sm text-slate-200 mb-2 font-light">{user.location}</p>
+        )}
 
         {/* Room Pill / Dropdown Container */}
         <div className="relative self-start" ref={dropdownRef}>

@@ -3,6 +3,9 @@ import "@/app/globals.css";
 import "@/styles/globals.css";
 import MainProvider from "@/component/providers/MainProvider";
 import DesktopPreview from "@/component/ui/DesktopPreview";
+import AppHeader from "@/component/ui/AppHeader";
+import BottomDock from "@/component/ui/BottomDock";
+import AuthGate from "@/component/ui/AuthGate";
 
 const inter = Inter({
 	variable: "--font-primary",
@@ -21,12 +24,13 @@ export const metadata = {
 	icons: {
 		icon: "/logomark.svg",
 	},
-	viewport: {
-		width: "device-width",
-		initialScale: 1,
-		maximumScale: 1,
-		userScalable: false,
-	},
+};
+
+export const viewport = {
+	width: "device-width",
+	initialScale: 1,
+	maximumScale: 1,
+	userScalable: false,
 };
 
 export default function RootLayout({
@@ -39,7 +43,11 @@ export default function RootLayout({
 			>
 				<MainProvider>
 					<DesktopPreview />
-					{children}
+					<AuthGate>
+						<AppHeader />
+						{children}
+						<BottomDock />
+					</AuthGate>
 				</MainProvider>
 			</body>
 		</html>
